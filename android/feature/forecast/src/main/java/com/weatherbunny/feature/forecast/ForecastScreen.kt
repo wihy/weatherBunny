@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -92,10 +91,10 @@ fun TemperatureCurve(points: List<HourlyDto>, modifier: Modifier = Modifier) {
         val span = (maxT - minT).takeIf { it > 0.01 } ?: 1.0
         val stepX = size.width / (points.size - 1)
         val coords = points.mapIndexed { index, point ->
+            val ratio = ((point.tempC - minT) / span).toFloat() // 0..1
             Offset(
                 x = index * stepX,
-                y = (size.height * (1 - 0.8 * (point.tempC - minT) / span) - size.height * 0.1f)
-                    .toFloat(),
+                y = size.height * (0.9f - 0.8f * ratio),
             )
         }
         val path = Path().apply {

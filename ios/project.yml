@@ -1,8 +1,9 @@
 name: WeatherBunny
 options:
   bundleIdPrefix: com.weatherbunny
+  xcodeVersion: "15.4"
   deploymentTarget:
-    iOS: "16.1"
+    iOS: "17.0"
     watchOS: "9.0"
 packages:
   WeatherBunnyCore:
