@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: weatherbunny
+      POSTGRES_PASSWORD: weatherbunny
+      POSTGRES_DB: weatherbunny
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weatherbunny"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./server
+    ports:
+      - "8000:8000"
+    environment:
+      WEATHER_PROVIDER: open-meteo
+      DATABASE_URL: postgresql+psycopg://weatherbunny:weatherbunny@postgres:5432/weatherbunny
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: change-me-in-prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,98 @@
+name: WeatherBunny
+options:
+  bundleIdPrefix: com.weatherbunny
+  deploymentTarget:
+    iOS: "16.1"
+    watchOS: "9.0"
+packages:
+  WeatherBunnyCore:
+    path: WeatherBunnyCore
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  WeatherBunny:
+    type: application
+    platform: iOS
+    sources:
+      - WeatherBunny
+    dependencies:
+      - package: WeatherBunnyCore
+      - target: WeatherBunnyWidget
+        embed: true
+      - target: WeatherBunnyWatch
+    info:
+      path: WeatherBunny/Info.plist
+      properties:
+        CFBundleDisplayName: WeatherBunny
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [weatherbunny]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+
+  WeatherBunnyWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - WeatherBunnyWidget
+      - WeatherBunny/Shared
+    dependencies:
+      - package: WeatherBunnyCore
+    info:
+      path: WeatherBunnyWidget/Info.plist
+      properties:
+        CFBundleDisplayName: WeatherBunny Widget
+        NSSupportsLiveActivities: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  WeatherBunnyWatch:
+    type: application.watchapp2
+    platform: watchOS
+    sources:
+      - WeatherBunnyWatch/Watch
+    dependencies:
+      - package: WeatherBunnyCore
+      - target: WeatherBunnyComplication
+        embed: true
+    info:
+      path: WeatherBunnyWatch/Info.plist
+      properties:
+        CFBundleDisplayName: WeatherBunny
+        WKCompanionAppBundleIdentifier: com.weatherbunny.WeatherBunny
+        WKApplication: true
+
+  WeatherBunnyComplication:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - WeatherBunnyWatch/Complications
+    dependencies:
+      - package: WeatherBunnyCore
+    info:
+      path: WeatherBunnyWatch/Complications/Info.plist
+      properties:
+        CFBundleDisplayName: WeatherBunny Complication
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  WeatherBunnyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WeatherBunnyCore/Tests/WeatherBunnyCoreTests
+    dependencies:
+      - target: WeatherBunny
+      - package: WeatherBunnyCore
+schemes:
+  WeatherBunny:
+    build:
+      targets:
+        WeatherBunny: all
+    test:
+      targets:
+        - WeatherBunnyTests

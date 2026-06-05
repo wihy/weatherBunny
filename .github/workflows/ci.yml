@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r server/requirements.txt
+      - name: Run tests
+        run: cd server && python -m pytest -q
+
+  ios-build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: cd ios && xcodegen generate
+      - name: Core package tests
+        run: cd ios/WeatherBunnyCore && swift test
+      - name: Build app (no signing)
+        run: |
+          cd ios
+          xcodebuild -project WeatherBunny.xcodeproj -scheme WeatherBunny \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
+
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Generate wrapper jar
+        run: cd android && gradle wrapper --gradle-version 8.7
+      - name: Assemble debug
+        run: cd android && ./gradlew assembleDebug
+      - name: Unit tests
+        run: cd android && ./gradlew :core:testDebugUnitTest

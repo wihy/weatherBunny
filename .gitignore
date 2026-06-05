@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.db
+
+# iOS
+ios/WeatherBunny.xcodeproj/
+ios/**/.build/
+ios/**/xcuserdata/
+DerivedData/
+
+# Android
+android/.gradle/
+android/**/build/
+android/local.properties
+android/gradle/wrapper/gradle-wrapper.jar
+
+# Misc
+.DS_Store
+.env
