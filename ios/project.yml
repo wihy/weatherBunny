@@ -52,7 +52,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
   WeatherBunnyWatch:
-    type: application.watchapp2
+    type: application
     platform: watchOS
     sources:
       - WeatherBunnyWatch/Watch
