@@ -6,82 +6,167 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
                 heroCard
                 outfitCard
                 hourlyStrip
             }
             .padding()
+            .animation(.easeOut(duration: 0.3), value: viewModel.snapshot)
         }
         .background(WBTheme.lilac.ignoresSafeArea())
         .task { await viewModel.load() }
         .refreshable { await viewModel.load() }
     }
 
+    // MARK: Hero
+
     private var heroCard: some View {
-        VStack(spacing: 8) {
+        let condition = viewModel.snapshot?.condition ?? .clear
+        let isDay = viewModel.snapshot?.isDay ?? true
+        let fg = WBTheme.heroForeground(for: condition, isDay: isDay)
+        return VStack(spacing: 6) {
             if let snapshot = viewModel.snapshot {
-                Text(snapshot.city).font(.title2.bold()).foregroundStyle(.white)
+                Text(snapshot.city).font(.headline).foregroundStyle(fg.opacity(0.95))
                 Text("\(Int(snapshot.temp.rounded()))°")
-                    .font(.system(size: 88, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                Text(conditionLabel(snapshot.condition))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .font(.system(size: 84, weight: .semibold, design: .rounded))
+                    .foregroundStyle(fg)
+                    .contentTransition(.numericText())
+                Text("\(conditionLabel(snapshot.condition)) · 风 \(Int(snapshot.wind_kphRounded)) km/h")
+                    .font(.footnote).foregroundStyle(fg.opacity(0.9))
                 if let high = snapshot.high, let low = snapshot.low {
-                    Text("最高 \(Int(high))° / 最低 \(Int(low))°")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.8))
+                    HStack(spacing: 8) {
+                        Text("↑\(Int(high.rounded()))°")
+                        Text("↓\(Int(low.rounded()))°")
+                    }
+                    .font(.caption.bold())
+                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .background(fg.opacity(0.18), in: Capsule())
+                    .foregroundStyle(fg)
                 }
             } else if viewModel.isLoading {
-                ProgressView().tint(.white).padding(60)
+                ProgressView().tint(.white).padding(.vertical, 70)
             } else if let message = viewModel.errorMessage {
-                Text(message).foregroundStyle(.white).padding(40)
+                Text(message).foregroundStyle(.white)
+                Button("重试") {
+                    Task { await viewModel.load() }
+                }
+                .font(.subheadline.bold())
+                .padding(.horizontal, 22).padding(.vertical, 8)
+                .background(.white, in: Capsule())
+                .foregroundStyle(WBTheme.violetDeep)
+                .padding(.top, 6)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
-        .background(WBTheme.heroClear)
+        .padding(.vertical, 34)
+        .background(WBTheme.hero(for: condition, isDay: isDay))
+        .overlay(alignment: .bottomTrailing) {
+            if let variant = viewModel.snapshot?.outfit.bunnyVariant {
+                BunnyMascot(variant: variant, size: 92)
+                    .padding(.trailing, 4)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: WBTheme.radiusXL))
     }
+
+    // MARK: Outfit
 
     private var outfitCard: some View {
         Group {
             if let outfit = viewModel.snapshot?.outfit {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("🐰 \(outfit.titleZh)").font(.headline).foregroundStyle(WBTheme.ink)
-                    Text(outfit.items.joined(separator: " · "))
-                        .font(.subheadline).foregroundStyle(WBTheme.slate)
+                HStack(alignment: .top, spacing: 12) {
+                    Image(WBTheme.bunnyImageName(for: outfit.bunnyVariant))
+                        .resizable().scaledToFit().frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(outfit.titleZh).font(.headline).foregroundStyle(WBTheme.ink)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(outfit.items, id: \.self) { item in
+                                    OutfitChip(item: item)
+                                }
+                            }
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                .padding(16)
                 .background(.white)
                 .clipShape(RoundedRectangle(cornerRadius: WBTheme.radiusM))
             }
         }
     }
 
+    // MARK: Hourly
+
     private var hourlyStrip: some View {
         Group {
             if let hourly = viewModel.forecast?.hourly, !hourly.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 14) {
-                        ForEach(hourly) { point in
-                            VStack(spacing: 6) {
-                                Text(point.time.suffix(5)).font(.caption2)
-                                    .foregroundStyle(WBTheme.muted)
-                                Image(systemName: symbol(for: point.condition))
-                                    .foregroundStyle(WBTheme.violet)
-                                Text("\(Int(point.tempC.rounded()))°")
-                                    .font(.callout.bold()).foregroundStyle(WBTheme.ink)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("逐时预报").font(.subheadline.bold()).foregroundStyle(WBTheme.ink)
+                        Spacer()
+                        Text("未来 24 小时").font(.caption2.bold()).foregroundStyle(WBTheme.violet)
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(Array(hourly.enumerated()), id: \.element.id) { index, point in
+                                HourCell(point: point,
+                                         isNow: index == 0 && viewModel.hourlyIsReal)
                             }
                         }
                     }
-                    .padding(16)
                 }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.white)
                 .clipShape(RoundedRectangle(cornerRadius: WBTheme.radiusM))
             }
         }
     }
+}
+
+// MARK: - Components
+
+struct OutfitChip: View {
+    let item: String
+
+    var body: some View {
+        let warn = WBTheme.warnItems.contains(item)
+        Text(item)
+            .font(.caption.bold())
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(warn ? WBTheme.coralSoft : WBTheme.lilac, in: Capsule())
+            .foregroundStyle(warn ? WBTheme.coral : WBTheme.violetDeep)
+    }
+}
+
+struct HourCell: View {
+    let point: HourlyPoint
+    var isNow = false
+
+    var body: some View {
+        VStack(spacing: 5) {
+            Text(isNow ? "现在" : String(point.time.suffix(5)))
+                .font(.caption2.bold())
+                .foregroundStyle(isNow ? WBTheme.violet : WBTheme.muted)
+            Image(systemName: symbol(for: point.condition))
+                .foregroundStyle(WBTheme.violet)
+            Text("\(Int(point.tempC.rounded()))°")
+                .font(.system(.callout, design: .rounded).bold())
+                .foregroundStyle(WBTheme.ink)
+        }
+        .padding(.horizontal, isNow ? 8 : 0).padding(.vertical, isNow ? 6 : 0)
+        .background(isNow ? WBTheme.lilac : .clear,
+                    in: RoundedRectangle(cornerRadius: WBTheme.radiusS))
+    }
+}
+
+// MARK: - Labels
+
+private extension WeatherSnapshot {
+    var wind_kphRounded: Double { windKph.rounded() }
 }
 
 func conditionLabel(_ condition: Condition) -> String {

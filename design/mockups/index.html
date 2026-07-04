@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherBunny · 设计稿 v0.7 「Bunny Lilac 兔兔淡紫」</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1633; --slate:#6B6588; --muted:#7C7596;
+  --lilac:#F1ECFF; --lilac-deep:#E7E0FF;
+  --sun:#FFC93C; --sun-deep:#FF9E2C; --coral:#FF7E6B; --mint:#36D6A0;
+  --sky:#36C5FF; --sky-deep:#1FA9F6; --violet:#8B6BFF; --violet-deep:#6B4BE6;
+  --rain:#5566B5; --snow:#BFE9FF;
+  --r-s:14px; --r-m:22px; --r-l:30px; --r-xl:40px; --r-pill:999px;
+  --hero-clear:linear-gradient(180deg,var(--sky),var(--violet));
+  --hero-partly:linear-gradient(180deg,var(--sky-deep),var(--violet));
+  --hero-cloudy:linear-gradient(180deg,var(--slate),var(--violet-deep));
+  --hero-rain:linear-gradient(180deg,var(--rain),var(--violet-deep));
+  --hero-snow:linear-gradient(180deg,var(--snow),var(--sky));
+  --hero-night:linear-gradient(180deg,var(--ink),var(--violet-deep));
+  --font-num:'Fredoka','Nunito',sans-serif;
+  --font-body:'Nunito','Noto Sans SC',sans-serif;
+  --font-cn-display:'ZCOOL KuaiLe','Noto Sans SC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#141024;color:var(--ink);font-family:var(--font-body);padding:36px}
+h1{color:#fff;font-family:var(--font-cn-display);font-size:34px;margin-bottom:4px}
+.sub{color:#9a92c4;margin-bottom:32px;font-size:14px}
+h2{color:#cfc7ea;font-family:var(--font-body);font-weight:800;font-size:15px;
+   letter-spacing:2px;text-transform:uppercase;margin:44px 0 18px;border-left:4px solid var(--violet);padding-left:10px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.note{color:#9a92c4;font-size:12px;line-height:1.7;max-width:260px}
+.note b{color:#cfc7ea}
+/* ---------- phone frame ---------- */
+.phone{width:300px;background:var(--lilac);border-radius:44px;border:6px solid #2a2344;
+       overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);flex-shrink:0}
+.phone .screen{padding:14px 14px 0;height:600px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.statusbar{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--ink);padding:2px 10px 0}
+.label{color:#9a92c4;text-align:center;font-size:12px;padding:10px 0 12px;background:#1b1531}
+/* ---------- shared cards ---------- */
+.hero{border-radius:var(--r-xl);padding:22px 18px 18px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.hero.clear{background:var(--hero-clear)} .hero.rain{background:var(--hero-rain)}
+.hero.snow{background:var(--hero-snow);color:var(--ink)} .hero.night{background:var(--hero-night)}
+.hero .city{font-size:15px;font-weight:700;opacity:.95}
+.hero .temp{font-family:var(--font-num);font-size:74px;font-weight:600;line-height:1.05}
+.hero .cond{font-size:13px;opacity:.9}
+.hero .hl{display:inline-flex;gap:6px;margin-top:8px;font-size:11px;font-weight:700;
+          background:rgba(255,255,255,.22);border-radius:var(--r-pill);padding:4px 12px}
+.hero.snow .hl{background:rgba(26,22,51,.12)}
+.hero img.bunny{position:absolute;right:10px;bottom:6px;width:84px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
+.card{background:#fff;border-radius:var(--r-m);padding:14px 16px;box-shadow:0 4px 14px rgba(107,75,230,.07)}
+.card h4{font-size:13px;color:var(--ink);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.card h4 .more{color:var(--violet);font-size:11px;font-weight:700}
+.outfit{display:flex;gap:12px;align-items:center}
+.outfit img{width:52px}
+.outfit .t{font-weight:800;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--lilac);color:var(--violet-deep);font-size:11px;font-weight:700;
+      border-radius:var(--r-pill);padding:4px 10px}
+.chip.warn{background:#FFE9E4;color:var(--coral)}
+.hours{display:flex;gap:14px;overflow:hidden}
+.hour{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.hour img{width:22px}
+.hour b{font-family:var(--font-num);font-size:13px;color:var(--ink)}
+.hour.now{background:var(--lilac);border-radius:var(--r-s);padding:6px 8px;margin:-6px -2px}
+.hour.now::after{content:"现在";font-size:9px;color:var(--violet);font-weight:800}
+/* forecast chart */
+.chart{height:120px;position:relative}
+.chart svg{width:100%;height:100%}
+.days .d{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--lilac);font-size:12px}
+.days .d:last-child{border-bottom:0}
+.days .wd{width:44px;color:var(--slate);font-weight:700}
+.days img{width:20px}
+.days .bar{flex:1;height:5px;border-radius:3px;background:var(--lilac);position:relative}
+.days .bar i{position:absolute;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--sky),var(--coral))}
+.days .t{font-family:var(--font-num);width:70px;text-align:right;color:var(--ink);font-weight:600}
+/* cities */
+.search{background:#fff;border-radius:var(--r-pill);padding:10px 16px;color:var(--muted);
+        font-size:13px;display:flex;gap:8px;align-items:center}
+.city-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--lilac-deep);font-size:14px}
+.city-row .zh{font-weight:800}.city-row .en{color:var(--muted);font-size:11px}
+.city-row .cc{margin-left:auto;color:var(--muted);font-size:11px;background:var(--lilac);
+              border-radius:var(--r-pill);padding:3px 8px}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:28px 10px}
+.empty img{width:64px;opacity:.85;margin-bottom:8px}
+/* settings */
+.set-group{background:#fff;border-radius:var(--r-m);overflow:hidden}
+.set-row{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--lilac);font-size:13px;font-weight:600}
+.set-row:last-child{border-bottom:0}
+.set-row .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:#fff}
+.set-row .v{margin-left:auto;color:var(--muted);font-weight:700;font-size:12px}
+.seg{margin-left:auto;display:flex;background:var(--lilac);border-radius:var(--r-pill);padding:3px}
+.seg span{font-size:11px;font-weight:800;padding:3px 12px;border-radius:var(--r-pill);color:var(--muted)}
+.seg .on{background:var(--violet);color:#fff}
+.toggle{margin-left:auto;width:40px;height:24px;border-radius:12px;background:var(--mint);position:relative}
+.toggle::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;right:2px}
+/* tabbar */
+.tabbar{margin-top:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+        border-radius:var(--r-l) var(--r-l) 0 0;display:flex;padding:10px 8px 16px}
+.tab{flex:1;text-align:center;font-size:10px;color:var(--muted);font-weight:700}
+.tab .i{font-size:19px;display:block;margin-bottom:2px}
+.tab.on{color:var(--violet)}
+.tab.on .i{transform:translateY(-2px)}
+/* watch */
+.watch{width:190px;background:#000;border-radius:48px;border:6px solid #2a2344;padding:18px 14px;
+       box-shadow:0 20px 44px rgba(0,0,0,.5);color:#fff;text-align:center;flex-shrink:0}
+.watch .wc{font-size:11px;color:#9a92c4}
+.watch .wt{font-family:var(--font-num);font-size:52px;font-weight:600}
+.watch img{width:56px;margin:4px auto}
+.watch .wo{font-size:12px;font-weight:700;color:var(--snow)}
+.watch ul{list-style:none;text-align:left;font-size:11px;color:#cfc7ea;margin-top:6px}
+.watch li{padding:3px 0;border-bottom:1px solid #221c3a}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:10px}
+.dots i{width:5px;height:5px;border-radius:50%;background:#3a3158}.dots i.on{background:#fff}
+/* dynamic island */
+.di{background:#000;border-radius:26px;color:#fff;padding:10px 16px;display:flex;
+    align-items:center;gap:10px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.di.compact{border-radius:var(--r-pill);padding:8px 18px;font-size:14px;gap:8px}
+.di img{width:22px}
+.di .temp{font-family:var(--font-num);font-weight:600}
+.di.expanded{width:330px;border-radius:38px;padding:16px 18px;flex-direction:column;align-items:stretch;gap:10px}
+.di .top{display:flex;justify-content:space-between;align-items:center}
+.di .top .l{display:flex;gap:8px;align-items:center}
+.di .top img{width:40px}
+.di .top .city{font-size:11px;color:#9a92c4}
+.di .top .t{font-family:var(--font-num);font-size:26px;font-weight:600}
+.di .alert{font-size:11px;color:var(--sky);font-weight:700;text-align:right}
+.di .bottom{display:flex;align-items:center;gap:8px;font-size:12px}
+.di .btn{margin-left:auto;background:#221c3a;border-radius:var(--r-pill);padding:6px 12px;
+         font-size:11px;font-weight:700;color:var(--snow)}
+.di .btn.primary{background:var(--violet);color:#fff}
+/* token board */
+.tokens{display:flex;gap:10px;flex-wrap:wrap;max-width:920px}
+.tk{width:104px;border-radius:var(--r-s);overflow:hidden;background:#1b1531;font-size:10px;color:#9a92c4}
+.tk .sw{height:52px}
+.tk .nm{padding:6px 8px 2px;color:#cfc7ea;font-weight:700}
+.tk .hx{padding:0 8px 8px}
+.type-board{background:#1b1531;border-radius:var(--r-m);padding:20px 24px;color:#cfc7ea;max-width:920px}
+.type-board .t1{font-family:var(--font-num);font-size:44px;color:#fff}
+.type-board .t2{font-family:var(--font-cn-display);font-size:24px;color:var(--sun)}
+.type-board .t3{font-size:14px;margin-top:6px}
+.type-board small{color:#6d6595}
+</style>
+</head>
+<body>
+
+<h1>🐰 WeatherBunny 设计稿 <span style="font-size:16px;color:#9a92c4">v0.7 · Bunny Lilac 兔兔淡紫</span></h1>
+<div class="sub">设计真源 Figma vvZcgYYh…(§6 节点索引)· 本稿为代码落地基准,tokens 与 WBTheme.swift / WBTheme.kt 一一对应</div>
+
+<h2>00 · Tokens 色板 / 字体</h2>
+<div class="row">
+  <div class="tokens">
+    <div class="tk"><div class="sw" style="background:#1A1633"></div><div class="nm">ink</div><div class="hx">#1A1633</div></div>
+    <div class="tk"><div class="sw" style="background:#6B6588"></div><div class="nm">slate</div><div class="hx">#6B6588</div></div>
+    <div class="tk"><div class="sw" style="background:#F1ECFF"></div><div class="nm">lilac</div><div class="hx">#F1ECFF</div></div>
+    <div class="tk"><div class="sw" style="background:#FFC93C"></div><div class="nm">sun</div><div class="hx">#FFC93C</div></div>
+    <div class="tk"><div class="sw" style="background:#FF7E6B"></div><div class="nm">coral</div><div class="hx">#FF7E6B</div></div>
+    <div class="tk"><div class="sw" style="background:#36D6A0"></div><div class="nm">mint</div><div class="hx">#36D6A0</div></div>
+    <div class="tk"><div class="sw" style="background:#36C5FF"></div><div class="nm">sky</div><div class="hx">#36C5FF</div></div>
+    <div class="tk"><div class="sw" style="background:#8B6BFF"></div><div class="nm">violet</div><div class="hx">#8B6BFF</div></div>
+    <div class="tk"><div class="sw" style="background:#6B4BE6"></div><div class="nm">violet-deep</div><div class="hx">#6B4BE6</div></div>
+    <div class="tk"><div class="sw" style="background:#5566B5"></div><div class="nm">rain</div><div class="hx">#5566B5</div></div>
+    <div class="tk"><div class="sw" style="background:#BFE9FF"></div><div class="nm">snow</div><div class="hx">#BFE9FF</div></div>
+    <div class="tk"><div class="sw" style="background:linear-gradient(180deg,#36C5FF,#8B6BFF)"></div><div class="nm">hero/clear</div><div class="hx">sky→violet</div></div>
+    <div class="tk"><div class="sw" style="background:linear-gradient(180deg,#5566B5,#6B4BE6)"></div><div class="nm">hero/rain</div><div class="hx">rain→violet-deep</div></div>
+    <div class="tk"><div class="sw" style="background:linear-gradient(180deg,#BFE9FF,#36C5FF)"></div><div class="nm">hero/snow</div><div class="hx">snow→sky</div></div>
+    <div class="tk"><div class="sw" style="background:linear-gradient(180deg,#1A1633,#6B4BE6)"></div><div class="nm">hero/night</div><div class="hx">ink→violet-deep</div></div>
+  </div>
+  <div class="type-board">
+    <div class="t1">26° Fredoka</div>
+    <div class="t2">今天穿什么?ZCOOL KuaiLe</div>
+    <div class="t3">正文 Nunito / Noto Sans SC — 兔兔说:出门记得带伞。</div>
+    <small>圆角:14 / 22 / 30 / 40 / pill · 卡片阴影 violet 7%</small>
+  </div>
+</div>
+
+<h2>01 · Home 今天(晴 / 雨·夜)</h2>
+<div class="row">
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>9:41</span><span>􀙇 􀛨</span></div>
+    <div class="hero clear">
+      <div class="city">北京 Beijing</div>
+      <div class="temp">22°</div>
+      <div class="cond">晴 · 东南风 12 km/h</div>
+      <div class="hl"><span>↑26°</span><span>↓18°</span></div>
+      <img class="bunny" src="../assets/bunny-sunny.svg" alt="">
+    </div>
+    <div class="card">
+      <div class="outfit">
+        <img src="../assets/bunny-sunny.svg" alt="">
+        <div><div class="t">长袖T恤天</div>
+          <div class="chips"><span class="chip">长袖或T恤</span><span class="chip">休闲裤</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>逐时预报 <span class="more">未来 24 小时</span></h4>
+      <div class="hours">
+        <div class="hour now"><img src="../assets/icon-clear.svg"><b>22°</b></div>
+        <div class="hour">14时<img src="../assets/icon-clear.svg"><b>24°</b></div>
+        <div class="hour">15时<img src="../assets/icon-partly_cloudy.svg"><b>25°</b></div>
+        <div class="hour">16时<img src="../assets/icon-partly_cloudy.svg"><b>24°</b></div>
+        <div class="hour">17时<img src="../assets/icon-cloudy.svg"><b>23°</b></div>
+        <div class="hour">18时<img src="../assets/icon-cloudy.svg"><b>21°</b></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><span class="i">☀️</span>今天</div>
+      <div class="tab"><span class="i">📈</span>预报</div>
+      <div class="tab"><span class="i">🏙</span>城市</div>
+      <div class="tab"><span class="i">⚙️</span>设置</div>
+    </div>
+  </div><div class="label">Home · 晴 · hero/clear</div></div>
+
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>21:30</span><span>􀙇 􀛨</span></div>
+    <div class="hero night">
+      <div class="city">上海 Shanghai</div>
+      <div class="temp">18°</div>
+      <div class="cond">雨 · 夜间</div>
+      <div class="hl"><span>↑21°</span><span>↓15°</span></div>
+      <img class="bunny" src="../assets/bunny-rainy.svg" alt="">
+    </div>
+    <div class="card">
+      <div class="outfit">
+        <img src="../assets/bunny-rainy.svg" alt="">
+        <div><div class="t">薄外套天</div>
+          <div class="chips"><span class="chip">薄外套</span><span class="chip">长袖</span>
+            <span class="chip warn">☔️ 雨伞</span><span class="chip warn">🌙 反光挂饰</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>逐时预报</h4>
+      <div class="hours">
+        <div class="hour now"><img src="../assets/icon-rain.svg"><b>18°</b></div>
+        <div class="hour">22时<img src="../assets/icon-rain.svg"><b>17°</b></div>
+        <div class="hour">23时<img src="../assets/icon-rain.svg"><b>17°</b></div>
+        <div class="hour">0时<img src="../assets/icon-cloudy.svg"><b>16°</b></div>
+        <div class="hour">1时<img src="../assets/icon-cloudy.svg"><b>16°</b></div>
+        <div class="hour">2时<img src="../assets/icon-fog.svg"><b>15°</b></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><span class="i">☀️</span>今天</div>
+      <div class="tab"><span class="i">📈</span>预报</div>
+      <div class="tab"><span class="i">🏙</span>城市</div>
+      <div class="tab"><span class="i">⚙️</span>设置</div>
+    </div>
+  </div><div class="label">Home · 雨夜 · hero/night + 警示 chips</div></div>
+
+  <div class="note"><b>改进点</b><br>
+    ① hero 渐变按 condition+is_day 六态切换(原先恒为 clear)<br>
+    ② 高/低温胶囊上移进 hero<br>
+    ③ 穿搭卡:兔子切图 + items 变 chips,雨伞/反光等叠加项用 coral 警示色<br>
+    ④ 逐时条第一格高亮「现在」<br>
+    ⑤ 空态/错误态见交互稿 §3</div>
+</div>
+
+<h2>02 · Forecast 预报</h2>
+<div class="row">
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>9:41</span><span>􀙇 􀛨</span></div>
+    <div class="card">
+      <h4>24 小时温度 <span class="more">↑25° ↓15°</span></h4>
+      <div class="chart">
+        <svg viewBox="0 0 260 110">
+          <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8B6BFF" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#8B6BFF" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 78 C30 72 45 52 70 46 C95 40 110 30 140 28 C170 26 185 40 210 50 C230 58 245 66 260 70 L260 110 L0 110 Z" fill="url(#cg)"/>
+          <path d="M0 78 C30 72 45 52 70 46 C95 40 110 30 140 28 C170 26 185 40 210 50 C230 58 245 66 260 70" stroke="#8B6BFF" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="140" cy="28" r="5" fill="#8B6BFF" stroke="#fff" stroke-width="2.5"/>
+          <text x="140" y="16" font-size="11" font-weight="700" fill="#1A1633" text-anchor="middle" font-family="Fredoka">25°</text>
+          <g font-size="9" fill="#7C7596" text-anchor="middle">
+            <text x="12" y="104">0时</text><text x="75" y="104">6时</text><text x="140" y="104">12时</text><text x="205" y="104">18时</text><text x="252" y="104">23时</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="card days">
+      <h4>7 日预报</h4>
+      <div class="d"><span class="wd">今天</span><img src="../assets/icon-clear.svg"><span class="bar"><i style="left:30%;width:55%"></i></span><span class="t">18°~26°</span></div>
+      <div class="d"><span class="wd">周六</span><img src="../assets/icon-partly_cloudy.svg"><span class="bar"><i style="left:25%;width:50%"></i></span><span class="t">17°~24°</span></div>
+      <div class="d"><span class="wd">周日</span><img src="../assets/icon-rain.svg"><span class="bar"><i style="left:20%;width:40%"></i></span><span class="t">15°~20°</span></div>
+      <div class="d"><span class="wd">周一</span><img src="../assets/icon-rain.svg"><span class="bar"><i style="left:18%;width:38%"></i></span><span class="t">14°~19°</span></div>
+      <div class="d"><span class="wd">周二</span><img src="../assets/icon-cloudy.svg"><span class="bar"><i style="left:22%;width:45%"></i></span><span class="t">15°~22°</span></div>
+      <div class="d"><span class="wd">周三</span><img src="../assets/icon-clear.svg"><span class="bar"><i style="left:28%;width:55%"></i></span><span class="t">17°~25°</span></div>
+      <div class="d"><span class="wd">周四</span><img src="../assets/icon-clear.svg"><span class="bar"><i style="left:32%;width:56%"></i></span><span class="t">18°~27°</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="i">☀️</span>今天</div>
+      <div class="tab on"><span class="i">📈</span>预报</div>
+      <div class="tab"><span class="i">🏙</span>城市</div>
+      <div class="tab"><span class="i">⚙️</span>设置</div>
+    </div>
+  </div><div class="label">Forecast · 曲线峰值标注 + 7日温度带</div></div>
+
+  <div class="note"><b>改进点</b><br>
+    ① 曲线下加 violet 35%→0 渐变填充<br>
+    ② 峰值点白描边圆点 + Fredoka 温度标注<br>
+    ③ 卡片标题右侧显示全天 ↑↓ 极值<br>
+    ④ 7 日列表:星期几(今天置顶)+ 条件图标 + <b>温度带</b>(位置=当日在 7 日区间中的相对位置,sky→coral 渐变)<br>
+    ⑤ fake 源无 7 日数据时显示引导文案(交互稿 §3)</div>
+</div>
+
+<h2>03 · Cities 城市(结果 / 空态)+ 详情</h2>
+<div class="row">
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>9:41</span><span>􀙇 􀛨</span></div>
+    <div class="search">🔍 搜索城市(中/英文)</div>
+    <div class="card" style="flex:1">
+      <div class="city-row"><div><div class="zh">北京</div><div class="en">Beijing</div></div><span class="cc">CN</span></div>
+      <div class="city-row"><div><div class="zh">上海</div><div class="en">Shanghai</div></div><span class="cc">CN</span></div>
+      <div class="city-row"><div><div class="zh">深圳</div><div class="en">Shenzhen</div></div><span class="cc">CN</span></div>
+      <div class="city-row"><div><div class="zh">东京</div><div class="en">Tokyo</div></div><span class="cc">JP</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="i">☀️</span>今天</div>
+      <div class="tab"><span class="i">📈</span>预报</div>
+      <div class="tab on"><span class="i">🏙</span>城市</div>
+      <div class="tab"><span class="i">⚙️</span>设置</div>
+    </div>
+  </div><div class="label">Cities · 搜索结果</div></div>
+
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>9:41</span><span>􀙇 􀛨</span></div>
+    <div class="search">🔍 atlantis</div>
+    <div class="card" style="flex:1;display:grid;place-items:center">
+      <div class="empty">
+        <img src="../assets/bunny-cloudy.svg" alt=""><br>
+        没找到「atlantis」<br>试试中文名或完整英文名
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="i">☀️</span>今天</div>
+      <div class="tab"><span class="i">📈</span>预报</div>
+      <div class="tab on"><span class="i">🏙</span>城市</div>
+      <div class="tab"><span class="i">⚙️</span>设置</div>
+    </div>
+  </div><div class="label">Cities · 空态(云朵兔安抚)</div></div>
+
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>‹ 城市</span><span>9:41</span></div>
+    <div class="hero rain">
+      <div class="city">东京 Tokyo</div>
+      <div class="temp">20°</div>
+      <div class="cond">小雨</div>
+      <div class="hl"><span>↑23°</span><span>↓17°</span></div>
+      <img class="bunny" src="../assets/bunny-rainy.svg" alt="">
+    </div>
+    <div class="card">
+      <div class="outfit"><img src="../assets/bunny-rainy.svg" alt="">
+        <div><div class="t">长袖T恤天</div>
+          <div class="chips"><span class="chip">长袖或T恤</span><span class="chip warn">☔️ 雨伞</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>逐时预报</h4>
+      <div class="hours">
+        <div class="hour now"><img src="../assets/icon-rain.svg"><b>20°</b></div>
+        <div class="hour">14时<img src="../assets/icon-rain.svg"><b>21°</b></div>
+        <div class="hour">15时<img src="../assets/icon-cloudy.svg"><b>21°</b></div>
+        <div class="hour">16时<img src="../assets/icon-cloudy.svg"><b>20°</b></div>
+        <div class="hour">17时<img src="../assets/icon-partly_cloudy.svg"><b>19°</b></div>
+      </div>
+    </div>
+  </div><div class="label">City Detail · hero/rain + 返回导航</div></div>
+
+  <div class="note"><b>改进点</b><br>
+    ① 250ms 防抖搜索保留;新增<b>空态插画</b>(云朵兔)<br>
+    ② 详情页复用 Home 结构,hero 按该城市条件着色 → 与主题联动<br>
+    ③ 行尾国家码胶囊化</div>
+</div>
+
+<h2>04 · Settings 设置</h2>
+<div class="row">
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>9:41</span><span>􀙇 􀛨</span></div>
+    <div style="font-family:var(--font-cn-display);font-size:22px;padding:2px 4px">设置</div>
+    <div class="set-group">
+      <div class="set-row"><span class="ic" style="background:var(--sky)">°</span>温度单位
+        <span class="seg"><span class="on">°C</span><span>°F</span></span></div>
+      <div class="set-row"><span class="ic" style="background:var(--violet)">🏙</span>默认城市<span class="v">北京 ›</span></div>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><span class="ic" style="background:var(--coral)">🔔</span>每日穿搭提醒<span class="toggle"></span></div>
+      <div class="set-row"><span class="ic" style="background:var(--sun)">🕗</span>提醒时间<span class="v">08:00 ›</span></div>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><span class="ic" style="background:var(--mint)">🐰</span>关于 WeatherBunny<span class="v">0.7.0</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="i">☀️</span>今天</div>
+      <div class="tab"><span class="i">📈</span>预报</div>
+      <div class="tab"><span class="i">🏙</span>城市</div>
+      <div class="tab on"><span class="i">⚙️</span>设置</div>
+    </div>
+  </div><div class="label">Settings · 分组卡片 + 彩色图标位</div></div>
+
+  <div class="note"><b>改进点</b><br>
+    ① 表单 → 分组白卡,行首彩色圆角图标位(每组一个主题色)<br>
+    ② 单位用分段控件;<b>切换立即生效</b>:Home/详情读取同一偏好并刷新<br>
+    ③ 默认城市生效于 Home 首次加载<br>
+    ④ 提醒时间对应后端 push_hour_local</div>
+</div>
+
+<h2>05 · Watch 三页 + 灵动岛</h2>
+<div class="row">
+  <div class="watch">
+    <div class="wc">北京</div>
+    <div class="wt">22°</div>
+    <img src="../assets/bunny-sunny.svg" alt="">
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="watch">
+    <div class="wc">今日穿搭</div>
+    <div class="wo" style="font-size:15px;margin-top:6px">长袖T恤天</div>
+    <ul><li>· 长袖或T恤</li><li>· 休闲裤</li></ul>
+    <div class="dots"><i></i><i class="on"></i><i></i></div>
+  </div>
+  <div class="watch">
+    <div class="wc">逐时</div>
+    <ul style="margin-top:8px">
+      <li>13时 <b style="float:right">22°</b></li>
+      <li>14时 <b style="float:right">24°</b></li>
+      <li>15时 <b style="float:right">25°</b></li>
+      <li>16时 <b style="float:right">24°</b></li>
+    </ul>
+    <div class="dots"><i></i><i></i><i class="on"></i></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="di compact"><img src="../assets/icon-rain.svg"><span style="margin-left:auto"></span><span class="temp">18°</span></div>
+    <div class="di expanded">
+      <div class="top">
+        <div class="l"><img src="../assets/bunny-rainy.svg">
+          <div><div class="city">上海</div><div class="t">18°</div></div></div>
+        <div class="alert">☔️ 记得带伞</div>
+      </div>
+      <div class="bottom">🧥 薄外套天
+        <span class="btn">↻ 刷新</span><span class="btn primary">打开 ↗</span></div>
+    </div>
+    <div class="label" style="border-radius:10px">灵动岛 compact / expanded<br>刷新=RefreshWeatherIntent(不开 app)· 打开=OpenCityIntent 深链</div>
+  </div>
+</div>
+
+<div style="margin-top:48px;color:#6d6595;font-size:12px">
+  WeatherBunny · design/mockups/index.html · 配套:design/assets(切图)· design/INTERACTION.md(交互稿)
+</div>
+</body>
+</html>

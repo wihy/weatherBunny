@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -20,13 +21,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatherbunny.core.net.HourlyDto
 import com.weatherbunny.core.ui.WB
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -46,9 +52,20 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                 .fillMaxWidth()
                 .clip(WB.RadiusM)
                 .background(Color.White)
-                .padding(20.dp),
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("24 小时温度", style = MaterialTheme.typography.titleMedium, color = WB.Ink)
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Text("24 小时温度", style = MaterialTheme.typography.titleMedium, color = WB.Ink)
+                Spacer(modifier = Modifier.weight(1f))
+                if (state.hourly.isNotEmpty()) {
+                    val high = state.hourly.maxOf { it.tempC }.roundToInt()
+                    val low = state.hourly.minOf { it.tempC }.roundToInt()
+                    Text("↑${high}° ↓${low}°",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold, color = WB.Violet)
+                }
+            }
             TemperatureCurve(points = state.hourly,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -60,27 +77,43 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                 .fillMaxWidth()
                 .clip(WB.RadiusM)
                 .background(Color.White)
-                .padding(20.dp),
+                .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text("7 日预报", style = MaterialTheme.typography.titleMedium, color = WB.Ink)
             if (state.daily.isEmpty()) {
-                Text("此数据源暂不提供 7 日预报",
+                Text("此数据源暂不提供 7 日预报,切换 open-meteo 后可用",
                     style = MaterialTheme.typography.bodySmall, color = WB.Muted)
             }
-            state.daily.forEach { day ->
+            state.daily.forEachIndexed { index, day ->
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(day.date, style = MaterialTheme.typography.bodyMedium, color = WB.Slate)
+                    Text(
+                        if (index == 0) "今天" else weekdayLabel(day.date),
+                        modifier = Modifier.width(48.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold, color = WB.Slate,
+                    )
                     Spacer(modifier = Modifier.weight(1f))
                     Text("${day.lowC.roundToInt()}° ~ ${day.highC.roundToInt()}°",
-                        style = MaterialTheme.typography.bodyMedium, color = WB.Ink)
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold, color = WB.Ink)
                 }
             }
         }
     }
 }
 
-/** Smooth temperature curve drawn on a Canvas. */
+/** "2026-06-06" → "周六". */
+fun weekdayLabel(date: String): String = try {
+    val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)
+    val names = arrayOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
+    val cal = Calendar.getInstance().apply { time = parsed!! }
+    names[cal.get(Calendar.DAY_OF_WEEK) - 1]
+} catch (e: Exception) {
+    date.takeLast(5)
+}
+
+/** Smooth temperature curve with a violet gradient fill underneath. */
 @Composable
 fun TemperatureCurve(points: List<HourlyDto>, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
@@ -97,7 +130,7 @@ fun TemperatureCurve(points: List<HourlyDto>, modifier: Modifier = Modifier) {
                 y = size.height * (0.9f - 0.8f * ratio),
             )
         }
-        val path = Path().apply {
+        val line = Path().apply {
             moveTo(coords.first().x, coords.first().y)
             for (i in 1 until coords.size) {
                 val previous = coords[i - 1]
@@ -106,6 +139,18 @@ fun TemperatureCurve(points: List<HourlyDto>, modifier: Modifier = Modifier) {
                 cubicTo(midX, previous.y, midX, current.y, current.x, current.y)
             }
         }
-        drawPath(path, color = WB.Violet, style = Stroke(width = 6f))
+        val area = Path().apply {
+            addPath(line)
+            lineTo(coords.last().x, size.height)
+            lineTo(coords.first().x, size.height)
+            close()
+        }
+        drawPath(
+            area,
+            brush = Brush.verticalGradient(
+                listOf(WB.Violet.copy(alpha = 0.35f), WB.Violet.copy(alpha = 0f)),
+            ),
+        )
+        drawPath(line, color = WB.Violet, style = Stroke(width = 8f))
     }
 }

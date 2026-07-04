@@ -13,6 +13,7 @@
 | `server/` | FastAPI 后端(Python 3.12),穿搭引擎、多数据源、JWT、限流、Alembic |
 | `ios/` | SwiftUI app + watchOS + WidgetKit/灵动岛 + SPM core(XcodeGen) |
 | `android/` | Compose 多模块 app + Glance widget(Kotlin 2.0 / BOM 2024.06) |
+| `design/` | 设计稿(HTML)、切图(SVG/PNG)、交互稿 |
 | `docker-compose.yml` | postgres + redis + api(默认 open-meteo 数据源) |
 
 ## 快速开始

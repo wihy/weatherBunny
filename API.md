@@ -1,9 +1,9 @@
-# API(版本 0.6.0)
+# API(版本 0.7.0)
 
 Base URL: `http://localhost:8000`。错误响应统一 `{"detail": "..."}`。
 
 ## GET /health
-`{"status":"ok","version":"0.6.0"}`
+`{"status":"ok","version":"0.7.0"}`
 
 ## GET /v1/weather?city=&unit=c|f
 当前天气 + 穿搭。404 城市未找到;502 上游不可用。

@@ -30,6 +30,17 @@ Hero 渐变(晴):sky → violet,竖向。
 - Noto Sans SC / Nunito — 正文
 - ZCOOL KuaiLe — 中文 display
 
+## 设计交付物(design/)
+
+- `design/mockups/index.html` — 设计稿 v0.7「Bunny Lilac」:tokens 板 + Home(晴/雨夜)/ Forecast / Cities(含空态)/ 详情 / Settings / Watch / 灵动岛
+- `design/assets/` — 切图:兔子 4 变体、7 天气条件图标、图标总表、App 图标(SVG 源 + png/ 导出)
+- `design/INTERACTION.md` — 交互稿:hero 渐变状态机、页面状态、空态/错误态、动效与可达性
+
+## Hero 渐变状态机
+
+condition × is_day → 渐变(竖向):clear=sky→violet;partly=sky-deep→violet;
+cloudy/fog=slate→violet-deep;rain/storm=rain→violet-deep;snow=snow→sky(文字 ink);夜间统一 ink→violet-deep。
+
 ## 代码映射
 
 iOS `ios/WeatherBunny/DesignSystem/WBTheme.swift`;Android `android/core/.../ui/WBTheme.kt`。

@@ -20,7 +20,7 @@ from .repositories.sql_repo import SqlDeviceRepository, SqlSubscriptionRepositor
 from .services.city_service import search_cities
 from .services.weather_service import build_snapshot
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 
 
 class PushRegisterBody(BaseModel):

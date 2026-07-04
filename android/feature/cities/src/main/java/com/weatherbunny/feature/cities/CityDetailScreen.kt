@@ -3,11 +3,10 @@ package com.weatherbunny.feature.cities
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +24,8 @@ import androidx.compose.ui.unit.sp
 import com.weatherbunny.core.ui.WB
 import com.weatherbunny.feature.home.HomeUiState
 import com.weatherbunny.feature.home.HomeViewModel
+import com.weatherbunny.feature.home.HourlyStrip
+import com.weatherbunny.feature.home.OutfitCard
 import com.weatherbunny.feature.home.conditionLabel
 import kotlin.math.roundToInt
 
@@ -38,43 +39,51 @@ fun CityDetailScreen(city: String, onBack: () -> Unit) {
             .fillMaxSize()
             .background(WB.Lilac)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onClick = onBack) { Text("← 返回") }
+        TextButton(onClick = onBack) { Text("← 城市", color = WB.Violet) }
+
         (state as? HomeUiState.Ready)?.let { s ->
+            val fg = WB.heroForeground(s.weather.condition, s.weather.isDay)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(WB.RadiusL)
-                    .background(WB.HeroClear)
-                    .padding(vertical = 30.dp),
+                    .background(WB.heroFor(s.weather.condition, s.weather.isDay))
+                    .padding(vertical = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(s.weather.city, color = Color.White,
+                Text(s.weather.city, color = fg.copy(alpha = 0.95f),
                     style = MaterialTheme.typography.titleMedium)
-                Text("${s.weather.temp.roundToInt()}°", color = Color.White,
-                    fontSize = 60.sp, fontWeight = FontWeight.Bold)
-                Text(conditionLabel(s.weather.condition),
-                    color = Color.White.copy(alpha = 0.9f))
-                Text("🐰 ${s.weather.outfit.titleZh}", color = Color.White)
-            }
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(WB.RadiusM)
-                    .background(Color.White)
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                items(s.hourly) { point ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(point.time.takeLast(5),
-                            style = MaterialTheme.typography.labelSmall, color = WB.Muted)
-                        Text("${point.tempC.roundToInt()}°",
-                            style = MaterialTheme.typography.titleSmall, color = WB.Ink)
+                Text("${s.weather.temp.roundToInt()}°", color = fg,
+                    fontSize = 60.sp, fontWeight = FontWeight.SemiBold)
+                Text(conditionLabel(s.weather.condition), color = fg.copy(alpha = 0.9f))
+                val high = s.weather.high
+                val low = s.weather.low
+                if (high != null && low != null) {
+                    Row(
+                        modifier = Modifier
+                            .clip(WB.RadiusPill)
+                            .background(fg.copy(alpha = 0.18f))
+                            .padding(horizontal = 12.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text("↑${high.roundToInt()}°", color = fg,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold)
+                        Text("↓${low.roundToInt()}°", color = fg,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold)
                     }
                 }
             }
+            OutfitCard(
+                bunnyVariant = s.weather.outfit.bunnyVariant,
+                titleZh = s.weather.outfit.titleZh,
+                items = s.weather.outfit.items,
+            )
+            HourlyStrip(hourly = s.hourly, hourlyIsReal = s.hourlyIsReal)
         }
     }
 }

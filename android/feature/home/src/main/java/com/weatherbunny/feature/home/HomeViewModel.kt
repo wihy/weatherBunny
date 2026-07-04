@@ -15,7 +15,12 @@ import kotlin.math.sin
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Error(val message: String) : HomeUiState
-    data class Ready(val weather: WeatherDto, val hourly: List<HourlyDto>) : HomeUiState
+    data class Ready(
+        val weather: WeatherDto,
+        val hourly: List<HourlyDto>,
+        /** false when hourly is the synthesized fallback (no "now" highlight). */
+        val hourlyIsReal: Boolean = true,
+    ) : HomeUiState
 }
 
 class HomeViewModel(
@@ -40,9 +45,12 @@ class HomeViewModel(
                 _state.value = HomeUiState.Error("天气加载失败,请稍后再试")
                 return@launch
             }
-            val hourly = forecastDeferred.await().getOrNull()?.hourly
-                ?: fallbackHourly(weather)
-            _state.value = HomeUiState.Ready(weather, hourly)
+            val real = forecastDeferred.await().getOrNull()?.hourly
+            _state.value = HomeUiState.Ready(
+                weather = weather,
+                hourly = real ?: fallbackHourly(weather),
+                hourlyIsReal = real != null,
+            )
         }
     }
 

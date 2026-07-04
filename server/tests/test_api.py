@@ -15,7 +15,7 @@ def test_health(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert body["version"] == "0.6.0"
+    assert body["version"] == "0.7.0"
 
 
 def test_weather_celsius(client):
