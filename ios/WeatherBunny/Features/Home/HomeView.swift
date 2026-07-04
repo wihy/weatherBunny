@@ -60,7 +60,14 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 34)
-        .background(WBTheme.hero(for: condition, isDay: isDay))
+        .background {
+            ZStack {
+                WBTheme.hero(for: condition, isDay: isDay)
+                if viewModel.snapshot != nil {
+                    WeatherBackdrop(condition: condition, isDay: isDay)
+                }
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
             if let variant = viewModel.snapshot?.outfit.bunnyVariant {
                 BunnyMascot(variant: variant, size: 92)
@@ -151,8 +158,7 @@ struct HourCell: View {
             Text(isNow ? "现在" : String(point.time.suffix(5)))
                 .font(.caption2.bold())
                 .foregroundStyle(isNow ? WBTheme.violet : WBTheme.muted)
-            Image(systemName: symbol(for: point.condition))
-                .foregroundStyle(WBTheme.violet)
+            WeatherIcon(condition: point.condition, size: 26)
             Text("\(Int(point.tempC.rounded()))°")
                 .font(.system(.callout, design: .rounded).bold())
                 .foregroundStyle(WBTheme.ink)

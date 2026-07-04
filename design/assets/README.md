@@ -18,6 +18,14 @@
 ## 天气图标 Weather Icons(7)
 
 `icon-{clear,partly_cloudy,cloudy,rain,storm,snow,fog}.svg` — 圆润统一风格,用于逐时/7 日/灵动岛 compact。
+已接入两端(替换 SF Symbol / emoji):iOS `Assets.xcassets/Icon*` + `WeatherIcon`;Android `res/drawable-*/ic_weather_*` + `WeatherIcon`。
+
+## 全天气样式总览
+
+`../mockups/weather-states.png` — 7 条件 + 夜间,每格 = 独立渐变 + Hero 氛围层 + 天气图标 + 对应兔兔。
+Hero 氛围动效(白色低透,叠在渐变上,双端 `WeatherBackdrop`):
+晴=光晕微粒 / 晴夜=星星+月牙 · 多云=飘云 · 雾=横向雾带 · 雨=云+雨丝 · 雷暴=雨+闪电+瞬闪 · 雪=飘雪。
+7 条件独立渐变(含 storm/fog 专属 + 夜间)见 `WBTheme` 的 `hero(for:)` / `heroFor()`。
 
 ## App 图标
 

@@ -2,6 +2,7 @@ package com.weatherbunny.feature.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatherbunny.core.ui.BunnyMascot
 import com.weatherbunny.core.ui.WB
+import com.weatherbunny.core.ui.WeatherBackdrop
+import com.weatherbunny.core.ui.WeatherIcon
 import kotlin.math.roundToInt
 
 @Composable
@@ -60,54 +63,70 @@ fun HeroCard(state: HomeUiState, onRetry: () -> Unit) {
     val isDay = (state as? HomeUiState.Ready)?.weather?.isDay ?: true
     val fg = WB.heroForeground(condition, isDay)
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(WB.RadiusXL)
-            .background(WB.heroFor(condition, isDay))
-            .padding(vertical = 34.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .background(WB.heroFor(condition, isDay)),
     ) {
-        when (state) {
-            is HomeUiState.Loading -> CircularProgressIndicator(color = Color.White)
-            is HomeUiState.Error -> {
-                Text(state.message, color = Color.White)
-                Button(
-                    onClick = onRetry,
-                    shape = WB.RadiusPill,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = WB.VioletDeep,
-                    ),
-                ) { Text("重试", fontWeight = FontWeight.Bold) }
-            }
-            is HomeUiState.Ready -> {
-                Text(state.weather.city, color = fg.copy(alpha = 0.95f),
-                    style = MaterialTheme.typography.titleMedium)
-                Text("${state.weather.temp.roundToInt()}°", color = fg,
-                    fontSize = 80.sp, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "${conditionLabel(state.weather.condition)} · 风 ${state.weather.windKph.roundToInt()} km/h",
-                    color = fg.copy(alpha = 0.9f),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                val high = state.weather.high
-                val low = state.weather.low
-                if (high != null && low != null) {
-                    Row(
-                        modifier = Modifier
-                            .clip(WB.RadiusPill)
-                            .background(fg.copy(alpha = 0.18f))
-                            .padding(horizontal = 12.dp, vertical = 5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text("↑${high.roundToInt()}°", color = fg,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold)
-                        Text("↓${low.roundToInt()}°", color = fg,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold)
+        if (state is HomeUiState.Ready) {
+            // Animated atmosphere layer + mascot (design/INTERACTION.md §1-2).
+            WeatherBackdrop(condition, isDay, Modifier.matchParentSize())
+            BunnyMascot(
+                variant = state.weather.outfit.bunnyVariant,
+                size = 88.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 6.dp, bottom = 2.dp),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            when (state) {
+                is HomeUiState.Loading -> CircularProgressIndicator(color = Color.White)
+                is HomeUiState.Error -> {
+                    Text(state.message, color = Color.White)
+                    Button(
+                        onClick = onRetry,
+                        shape = WB.RadiusPill,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = WB.VioletDeep,
+                        ),
+                    ) { Text("重试", fontWeight = FontWeight.Bold) }
+                }
+                is HomeUiState.Ready -> {
+                    Text(state.weather.city, color = fg.copy(alpha = 0.95f),
+                        style = MaterialTheme.typography.titleMedium)
+                    Text("${state.weather.temp.roundToInt()}°", color = fg,
+                        fontSize = 80.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "${conditionLabel(state.weather.condition)} · 风 ${state.weather.windKph.roundToInt()} km/h",
+                        color = fg.copy(alpha = 0.9f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    val high = state.weather.high
+                    val low = state.weather.low
+                    if (high != null && low != null) {
+                        Row(
+                            modifier = Modifier
+                                .clip(WB.RadiusPill)
+                                .background(fg.copy(alpha = 0.18f))
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text("↑${high.roundToInt()}°", color = fg,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold)
+                            Text("↓${low.roundToInt()}°", color = fg,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -184,6 +203,7 @@ fun HourlyStrip(hourly: List<com.weatherbunny.core.net.HourlyDto>, hourlyIsReal:
                         fontWeight = FontWeight.Bold,
                         color = if (isNow) WB.Violet else WB.Muted,
                     )
+                    WeatherIcon(condition = point.condition, size = 26.dp)
                     Text("${point.tempC.roundToInt()}°",
                         style = MaterialTheme.typography.titleSmall, color = WB.Ink)
                 }

@@ -39,16 +39,20 @@ object WB {
     val HeroCloudy = Brush.verticalGradient(listOf(Slate, VioletDeep))
     val HeroRain = Brush.verticalGradient(listOf(Rain, VioletDeep))
     val HeroSnow = Brush.verticalGradient(listOf(Snow, Sky))
+    val HeroStorm = Brush.verticalGradient(listOf(Color(0xFF3E3A66), VioletDeep))
+    val HeroFog = Brush.verticalGradient(listOf(Color(0xFF9A98B4), Color(0xFF6E6A92)))
     val HeroNight = Brush.verticalGradient(listOf(Ink, VioletDeep))
 
-    /** condition × isDay → hero gradient (design/INTERACTION.md §1). */
+    /** condition × isDay → hero gradient (all 7 conditions distinct; design/INTERACTION.md §1). */
     fun heroFor(condition: String, isDay: Boolean = true): Brush {
         if (!isDay) return HeroNight
         return when (condition) {
             "clear" -> HeroClear
             "partly_cloudy" -> HeroPartly
-            "cloudy", "fog" -> HeroCloudy
-            "rain", "storm" -> HeroRain
+            "cloudy" -> HeroCloudy
+            "fog" -> HeroFog
+            "rain" -> HeroRain
+            "storm" -> HeroStorm
             "snow" -> HeroSnow
             else -> HeroCloudy
         }
@@ -65,6 +69,17 @@ object WB {
         "Rainy" -> R.drawable.bunny_rainy
         "Snowy" -> R.drawable.bunny_snowy
         else -> R.drawable.bunny_sunny
+    }
+
+    /** Custom weather icon slice per condition (res/drawable-*, from design/assets/icon-*.svg). */
+    fun weatherDrawable(condition: String): Int = when (condition) {
+        "clear" -> R.drawable.ic_weather_clear
+        "partly_cloudy" -> R.drawable.ic_weather_partly_cloudy
+        "cloudy" -> R.drawable.ic_weather_cloudy
+        "rain" -> R.drawable.ic_weather_rain
+        "storm" -> R.drawable.ic_weather_storm
+        "snow" -> R.drawable.ic_weather_snow
+        else -> R.drawable.ic_weather_fog
     }
 
     /** Bunny mascot per variant (emoji fallback, e.g. Glance widget). */

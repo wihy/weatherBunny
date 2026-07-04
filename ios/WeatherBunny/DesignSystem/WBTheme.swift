@@ -40,17 +40,23 @@ enum WBTheme {
         colors: [rain, violetDeep], startPoint: .top, endPoint: .bottom)
     static let heroSnow = LinearGradient(
         colors: [snow, sky], startPoint: .top, endPoint: .bottom)
+    static let heroStorm = LinearGradient(
+        colors: [Color(hex: 0x3E3A66), violetDeep], startPoint: .top, endPoint: .bottom)
+    static let heroFog = LinearGradient(
+        colors: [Color(hex: 0x9A98B4), Color(hex: 0x6E6A92)], startPoint: .top, endPoint: .bottom)
     static let heroNight = LinearGradient(
         colors: [ink, violetDeep], startPoint: .top, endPoint: .bottom)
 
-    /// condition × is_day → hero gradient.
+    /// condition × is_day → hero gradient (all 7 conditions distinct; see design/INTERACTION.md §1).
     static func hero(for condition: Condition, isDay: Bool = true) -> LinearGradient {
         guard isDay else { return heroNight }
         switch condition {
         case .clear: return heroClear
         case .partlyCloudy: return heroPartly
-        case .cloudy, .fog: return heroCloudy
-        case .rain, .storm: return heroRain
+        case .cloudy: return heroCloudy
+        case .fog: return heroFog
+        case .rain: return heroRain
+        case .storm: return heroStorm
         case .snow: return heroSnow
         }
     }

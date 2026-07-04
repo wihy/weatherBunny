@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.weatherbunny.core.net.HourlyDto
 import com.weatherbunny.core.ui.WB
+import com.weatherbunny.core.ui.WeatherIcon
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -86,13 +88,17 @@ fun ForecastScreen(viewModel: ForecastViewModel = viewModel()) {
                     style = MaterialTheme.typography.bodySmall, color = WB.Muted)
             }
             state.daily.forEachIndexed { index, day ->
-                Row(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         if (index == 0) "今天" else weekdayLabel(day.date),
                         modifier = Modifier.width(48.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold, color = WB.Slate,
                     )
+                    WeatherIcon(condition = day.condition, size = 24.dp)
                     Spacer(modifier = Modifier.weight(1f))
                     Text("${day.lowC.roundToInt()}° ~ ${day.highC.roundToInt()}°",
                         style = MaterialTheme.typography.bodyMedium,
